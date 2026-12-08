@@ -153,4 +153,45 @@ public class BackupLogTests
         Assert.Empty(plan.Deletes);
         Assert.Equal(1, plan.DestinationFileCount);
     }
+
+    [Fact]
+    public void ReadLastRun_returns_null_when_log_is_missing()
+    {
+        using var temp = new TempDir();
+
+        Assert.Null(BackupLog.ReadLastRun(temp.Dir("dest")));
+    }
+
+    [Fact]
+    public void ReadLastRun_returns_start_time_of_newest_entry()
+    {
+        using var temp = new TempDir();
+        var dest = temp.Dir("dest");
+        BackupLog.Append(dest, Summary(new DateTime(2026, 1, 1, 10, 0, 0)));
+        BackupLog.Append(dest, Summary(new DateTime(2026, 2, 2, 11, 30, 15)));
+
+        Assert.Equal(new DateTime(2026, 2, 2, 11, 30, 15), BackupLog.ReadLastRun(dest));
+    }
+
+    [Fact]
+    public void ReadLastRun_ignores_cancelled_and_failed_runs()
+    {
+        using var temp = new TempDir();
+        var dest = temp.Dir("dest");
+        BackupLog.Append(dest, Summary(new DateTime(2026, 1, 1, 10, 0, 0)));
+        BackupLog.Append(dest, Summary(new DateTime(2026, 2, 2, 11, 0, 0), RunStatus.Cancelled));
+        BackupLog.Append(dest, Summary(new DateTime(2026, 3, 3, 12, 0, 0), RunStatus.Failed));
+
+        Assert.Equal(new DateTime(2026, 1, 1, 10, 0, 0), BackupLog.ReadLastRun(dest));
+    }
+
+    [Fact]
+    public void ReadLastRun_counts_runs_completed_with_errors()
+    {
+        using var temp = new TempDir();
+        var dest = temp.Dir("dest");
+        BackupLog.Append(dest, Summary(new DateTime(2026, 4, 4, 9, 0, 0), RunStatus.CompletedWithErrors));
+
+        Assert.Equal(new DateTime(2026, 4, 4, 9, 0, 0), BackupLog.ReadLastRun(dest));
+    }
 }

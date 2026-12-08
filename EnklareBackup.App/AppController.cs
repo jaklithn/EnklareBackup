@@ -190,6 +190,7 @@ public class AppController
                     _cts = null;
                 }
 
+                SendDestinationInfo();
                 Send(new { type = "idle" });
             }
         });
@@ -311,7 +312,32 @@ public class AppController
     private void SendSettings()
     {
         Send(new { type = "settings", settings = _settings, path = SettingsPath });
+        SendDestinationInfo();
         StartSizeCalculation();
+    }
+
+    private void SendDestinationInfo()
+    {
+        var destination = _settings.Destination;
+        string? lastRun = null;
+        long? total = null;
+        long? free = null;
+
+        try
+        {
+            if (!string.IsNullOrEmpty(destination) && Directory.Exists(destination))
+            {
+                lastRun = BackupLog.ReadLastRun(destination)?.ToString("yyyy-MM-dd HH:mm:ss");
+                var drive = new DriveInfo(destination);
+                total = drive.TotalSize;
+                free = drive.AvailableFreeSpace;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+        }
+
+        Send(new { type = "destinationInfo", lastRun, totalBytes = total, freeBytes = free });
     }
 
     private void StartSizeCalculation()

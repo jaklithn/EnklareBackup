@@ -2,48 +2,98 @@
 <html lang="sv">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Enklare Backup</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Enklare Backup</h1>
+<main class="app">
+  <header class="head">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+      </div>
+      <div><h1>Enklare Backup</h1><p>Speglar utvalda mappar till extern disk</p></div>
+    </div>
+    <div class="last" id="lastBox" hidden><b></b><span id="lastText"></span></div>
+  </header>
 
-  <section>
-    <h2>Källmappar</h2>
-    <ul id="sources"></ul>
-    <div class="total-row">
-      <span id="sourceTotalLabel"></span>
-      <span id="sourceTotal" class="size"></span>
-      <span id="sourceTotalFiles" class="size"></span>
-      <button id="addSources">Lägg till</button>
+  <section class="grid">
+    <div class="card">
+      <div class="card-h"><h2>Källa</h2></div>
+      <div class="table" role="table" aria-label="Källa">
+        <div class="row colhead" role="row">
+          <span class="indent" role="columnheader">Mappnamn</span>
+          <span class="num" role="columnheader">Volym</span>
+          <span class="num" role="columnheader">Antal</span>
+          <span class="num" role="columnheader"></span>
+        </div>
+        <div id="sources" class="table"></div>
+        <div class="row total" role="row">
+          <span id="sourceTotalLabel"></span>
+          <span id="sourceTotal" class="num"></span>
+          <span id="sourceTotalFiles" class="num"></span>
+          <div class="act"><button id="addSources" class="btn small">Lägg till</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card disk">
+      <div class="card-h"><h2>Destination</h2><button id="chooseDestination" class="btn small ghost">Välj…</button></div>
+      <div class="table" role="table" aria-label="Destination">
+        <div class="row colhead disk-cols" role="row">
+          <span class="indent" role="columnheader">Mappnamn</span>
+          <span class="num" role="columnheader">Använt</span>
+          <span class="num" role="columnheader">Ledigt</span>
+          <span class="num" role="columnheader">Totalt</span>
+        </div>
+        <div class="row src disk-cols" role="row">
+          <div class="folder">
+            <div class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 14h.01M10 14h.01"/></svg></div>
+            <div class="meta"><div class="name" id="destName">(ej vald)</div><div class="path" id="destPath"></div></div>
+          </div>
+          <span class="num" id="diskUsed"></span>
+          <span class="num" id="diskFree"></span>
+          <span class="num" id="diskTotal"></span>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section>
-    <h2>Destination</h2>
-    <div class="dest-row">
-      <code id="destination">(ej vald)</code>
-      <button id="chooseDestination">Välj...</button>
-    </div>
-  </section>
-
-  <section>
-    <div class="row actions">
-      <button id="preview">Förhandsgranska</button>
-      <button id="run" class="primary">Kör backup</button>
-      <button id="cancel" disabled>Avbryt</button>
-    </div>
-    <progress id="progress" value="0" max="1" hidden></progress>
-    <p id="status"></p>
+  <section class="actions" aria-label="Åtgärder">
+    <div class="summary" id="summary"></div>
+    <p id="status" class="status" aria-live="polite"></p>
+    <button class="btn green" id="preview">Förhandsgranska</button>
+    <button class="btn primary" id="run">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Kör backup
+    </button>
+    <button class="btn ghost" id="cancel" disabled>Avbryt</button>
     <pre id="log" hidden></pre>
-    <div id="previewLists" hidden>
-      <h2 id="copyTitle"></h2>
-      <pre id="copyList"></pre>
-      <h2 id="deleteTitle"></h2>
-      <pre id="deleteList"></pre>
+    <div class="progress" id="progress" aria-live="polite">
+      <div class="bar"><i id="pbar" style="width:0%"></i></div>
+      <small id="ptext"></small>
     </div>
   </section>
 
-  <script src="app.js"></script>
+  <section class="grid" id="previewLists" hidden>
+    <div class="card">
+      <div class="card-h">
+        <h2>Kopieras <span class="count" id="copyCount">0</span></h2>
+        <input class="search" id="qCopy" type="search" placeholder="Filtrera filer…" aria-label="Filtrera filer som kopieras">
+      </div>
+      <ul class="files" id="copyList"></ul>
+      <div class="empty hidden" id="copyEmpty"></div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <h2>Raderas <span class="count del" id="delCount">0</span></h2>
+        <input class="search" id="qDel" type="search" placeholder="Filtrera filer…" aria-label="Filtrera filer som raderas">
+      </div>
+      <ul class="files" id="delList"></ul>
+      <div class="empty hidden" id="delEmpty"></div>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
 </body>
 </html>

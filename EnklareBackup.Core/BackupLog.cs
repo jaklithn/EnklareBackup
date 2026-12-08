@@ -40,6 +40,36 @@ public static class BackupLog
         File.WriteAllLines(path, lines);
     }
 
+    public static DateTime? ReadLastRun(string destination)
+    {
+        var path = Path.Combine(destination, FileName);
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+
+        DateTime? last = null;
+        foreach (var line in File.ReadLines(path))
+        {
+            if (!line.StartsWith(EntryMarker, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var parts = line[EntryMarker.Length..].Split('|', StringSplitOptions.TrimEntries);
+            if (parts.Length < 2
+                || parts[1] is not (nameof(RunStatus.Completed) or nameof(RunStatus.CompletedWithErrors))
+                || !DateTime.TryParseExact(parts[0], "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var started))
+            {
+                continue;
+            }
+
+            last = started;
+        }
+
+        return last;
+    }
+
     private static List<string> Format(BackupRunSummary summary)
     {
         var lines = new List<string>
