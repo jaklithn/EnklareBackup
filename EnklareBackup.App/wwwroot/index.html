@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <title>Enklare Backup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Enklare Backup</h1>
+
+  <section>
+    <h2>Källmappar</h2>
+    <ul id="sources"></ul>
+    <div class="total-row">
+      <span id="sourceTotalLabel"></span>
+      <span id="sourceTotal" class="size"></span>
+      <span id="sourceTotalFiles" class="size"></span>
+      <button id="addSources">Lägg till</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Destination</h2>
+    <div class="dest-row">
+      <code id="destination">(ej vald)</code>
+      <button id="chooseDestination">Välj...</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="row actions">
+      <button id="preview">Förhandsgranska</button>
+      <button id="run" class="primary">Kör backup</button>
+      <button id="cancel" disabled>Avbryt</button>
+    </div>
+    <progress id="progress" value="0" max="1" hidden></progress>
+    <p id="status"></p>
+    <pre id="log" hidden></pre>
+    <div id="previewLists" hidden>
+      <h2 id="copyTitle"></h2>
+      <pre id="copyList"></pre>
+      <h2 id="deleteTitle"></h2>
+      <pre id="deleteList"></pre>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

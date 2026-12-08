@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="EnklareBackup.App/EnklareBackup.App.csproj" />
+  <Project Path="EnklareBackup.Core/EnklareBackup.Core.csproj" />
+  <Project Path="EnklareBackup.Tests/EnklareBackup.Tests.csproj" />
+</Solution>
